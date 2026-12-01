@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import shutil
 import sys
 
@@ -13,6 +13,7 @@ from mcp.client.stdio import stdio_client
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 STRUMENTI_ATTESI = {
+    "cerca_prodotto",
     "controlla_giacenza",
     "aggiorna_giacenza",
     "traccia_ordine",
@@ -25,7 +26,7 @@ STRUMENTI_ATTESI = {
 def progetto_temporaneo(tmp_path):
     """
     Copia database.py e mcp_server.py in una directory temporanea.
-    Il server MCP utilizzerÃ  un database separato.
+    Il server MCP utilizzerà un database separato.
     """
 
     shutil.copy2(BASE_DIR / "database.py", tmp_path)
@@ -77,7 +78,50 @@ def test_integrazione_completa_mcp(progetto_temporaneo):
                 assert strumenti == STRUMENTI_ATTESI
 
                 # ==========================================
-                # 2. CONSULTAZIONE GIACENZA
+                # 2. RICERCA PRODOTTO PER NOME
+                # ==========================================
+
+                risultato = await session.call_tool(
+                    "cerca_prodotto",
+                    {"nome_prodotto": "Laptop Pro 15"}
+                )
+
+                testo = estrai_testo_risultato(risultato)
+
+                assert not risultato.is_error
+                assert "P101" in testo
+                assert "Laptop Pro 15" in testo
+                assert "8 pezzi" in testo
+
+                # ==========================================
+                # 3. RICERCA PARZIALE
+                # ==========================================
+
+                risultato = await session.call_tool(
+                    "cerca_prodotto",
+                    {"nome_prodotto": "Wireless"}
+                )
+
+                testo = estrai_testo_risultato(risultato)
+
+                assert "P102" in testo
+                assert "Mouse Wireless" in testo
+
+                # ==========================================
+                # 4. PRODOTTO INESISTENTE
+                # ==========================================
+
+                risultato = await session.call_tool(
+                    "cerca_prodotto",
+                    {"nome_prodotto": "Prodotto inesistente"}
+                )
+
+                testo = estrai_testo_risultato(risultato)
+
+                assert "nessun prodotto trovato" in testo.lower()
+
+                # ==========================================
+                # 5. CONSULTAZIONE GIACENZA
                 # ==========================================
 
                 risultato = await session.call_tool(
@@ -92,20 +136,7 @@ def test_integrazione_completa_mcp(progetto_temporaneo):
                 assert "8 pezzi" in testo
 
                 # ==========================================
-                # 3. PRODOTTO INESISTENTE
-                # ==========================================
-
-                risultato = await session.call_tool(
-                    "controlla_giacenza",
-                    {"codice_prodotto": "P999"}
-                )
-
-                testo = estrai_testo_risultato(risultato)
-
-                assert "non trovato" in testo.lower()
-
-                # ==========================================
-                # 4. AGGIORNAMENTO GIACENZA
+                # 6. AGGIORNAMENTO GIACENZA
                 # ==========================================
 
                 risultato = await session.call_tool(
@@ -131,7 +162,7 @@ def test_integrazione_completa_mcp(progetto_temporaneo):
                 assert "20 pezzi" in estrai_testo_risultato(risultato)
 
                 # ==========================================
-                # 5. RIFIUTO GIACENZA NEGATIVA
+                # 7. RIFIUTO GIACENZA NEGATIVA
                 # ==========================================
 
                 risultato = await session.call_tool(
@@ -147,7 +178,7 @@ def test_integrazione_completa_mcp(progetto_temporaneo):
                 ).lower()
 
                 # ==========================================
-                # 6. CONSULTAZIONE ORDINE
+                # 8. CONSULTAZIONE ORDINE
                 # ==========================================
 
                 risultato = await session.call_tool(
@@ -161,7 +192,7 @@ def test_integrazione_completa_mcp(progetto_temporaneo):
                 assert "Spedito" in testo
 
                 # ==========================================
-                # 7. AGGIORNAMENTO STATO ORDINE
+                # 9. AGGIORNAMENTO STATO ORDINE
                 # ==========================================
 
                 risultato = await session.call_tool(
@@ -177,7 +208,7 @@ def test_integrazione_completa_mcp(progetto_temporaneo):
                 )
 
                 # ==========================================
-                # 8. RIFIUTO STATO NON VALIDO
+                # 10. RIFIUTO STATO NON VALIDO
                 # ==========================================
 
                 risultato = await session.call_tool(
@@ -193,7 +224,7 @@ def test_integrazione_completa_mcp(progetto_temporaneo):
                 ).lower()
 
                 # ==========================================
-                # 9. ORDINE INESISTENTE
+                # 11. ORDINE INESISTENTE
                 # ==========================================
 
                 risultato = await session.call_tool(
@@ -206,7 +237,7 @@ def test_integrazione_completa_mcp(progetto_temporaneo):
                 ).lower()
 
                 # ==========================================
-                # 10. CONSULTAZIONE AUDIT
+                # 12. CONSULTAZIONE AUDIT
                 # ==========================================
 
                 risultato = await session.call_tool(

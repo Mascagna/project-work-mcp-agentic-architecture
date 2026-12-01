@@ -179,6 +179,25 @@ def get_product(codice_prodotto):
         return dict(prodotto) if prodotto else None
 
 
+def search_products(nome_prodotto):
+
+    if not isinstance(nome_prodotto, str) or not nome_prodotto.strip():
+        return []
+
+    termine = f"%{nome_prodotto.strip()}%"
+
+    with get_connection() as conn:
+
+        prodotti = conn.execute("""
+            SELECT codice, nome, giacenza, prezzo
+            FROM prodotti
+            WHERE nome LIKE ? COLLATE NOCASE
+            ORDER BY nome
+        """, (termine,)).fetchall()
+
+        return [dict(prodotto) for prodotto in prodotti]
+
+
 # ============================================================
 # AGGIORNAMENTO GIACENZE
 # ============================================================
@@ -328,6 +347,9 @@ if __name__ == "__main__":
 
     print("\nProdotto P101:")
     print(get_product("P101"))
+
+    print("\nRicerca Laptop:")
+    print(search_products("Laptop"))
 
     print("\nOrdine ORD-502:")
     print(get_order("ORD-502"))
