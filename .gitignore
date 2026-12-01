@@ -35,3 +35,6 @@ htmlcov/
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# Log conversazioni agente
+agent_audit.jsonl

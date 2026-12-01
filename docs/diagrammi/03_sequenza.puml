@@ -1,0 +1,47 @@
+@startuml
+
+skinparam shadowing false
+autonumber
+
+actor Utente
+participant "Agent Harness" as Agent
+participant "LLM Provider\n(Ollama)" as LLM
+participant "Server MCP" as MCP
+database "Database SQLite" as DB
+
+Utente -> Agent: Richiesta in linguaggio naturale
+Agent -> Agent: Registra richiesta nel log
+
+Agent -> LLM: Invia richiesta e strumenti disponibili
+LLM --> Agent: Restituisce tool call\naggiorna_giacenza
+
+Agent -> Agent: Estrae e valida parametri
+Agent -> Utente: Richiede conferma operazione
+
+alt Operazione autorizzata
+
+    Utente --> Agent: Conferma (s)
+
+    Agent -> MCP: aggiorna_giacenza(P102, 30)
+    MCP -> DB: Aggiorna giacenza prodotto
+    DB --> MCP: Esito aggiornamento
+    MCP --> Agent: Risultato operazione
+
+    Agent -> Agent: Registra risultato MCP
+    Agent -> LLM: Invia risultato dello strumento
+    LLM --> Agent: Genera risposta finale
+    Agent -> Agent: Registra completamento
+    Agent --> Utente: Giacenza aggiornata con successo
+
+else Operazione rifiutata
+
+    Utente --> Agent: Rifiuta (n)
+
+    Agent -> Agent: Registra rifiuto
+    Agent -> LLM: Comunica operazione rifiutata
+    LLM --> Agent: Genera risposta finale
+    Agent --> Utente: Operazione non eseguita
+
+end
+
+@enduml

@@ -1,0 +1,62 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+class AgentHarness {
+    - provider: LLMProvider
+    - session: ClientSession
+    - max_iterazioni: int
+    + __aenter__()
+    + __aexit__()
+    + procesa_richiesta(query)
+    - _procesa_richiesta_ai(query)
+    - _chiama_tool(nome_tool, parametri)
+    - _valida_parametri(nome_tool, parametri)
+    - _richiedi_conferma(nome_tool, parametri)
+    - _registra_evento(evento, dati)
+}
+
+abstract class LLMProvider {
+    + chat(messages, tools)
+    + get_provider_name()
+}
+
+class OllamaProvider {
+    - model: str
+    - base_url: str
+    + chat(messages, tools)
+    + get_provider_name()
+}
+
+class MCPServer {
+    + cerca_prodotto(nome_prodotto)
+    + controlla_giacenza(codice_prodotto)
+    + aggiorna_giacenza(codice_prodotto, nuova_giacenza)
+    + traccia_ordine(numero_ordine)
+    + aggiorna_stato_ordine(numero_ordine, nuovo_stato)
+    + consulta_audit(limite)
+}
+
+class Database {
+    + init_db()
+    + get_product()
+    + search_products()
+    + update_stock()
+    + get_order()
+    + update_order_status()
+    + get_audit_logs()
+    + registra_audit()
+}
+
+class SQLite {
+    database: azienda.db
+}
+
+AgentHarness --> LLMProvider : utilizza
+OllamaProvider --|> LLMProvider
+AgentHarness --> MCPServer : comunica tramite MCP
+MCPServer --> Database : utilizza
+Database --> SQLite : legge e scrive
+
+@enduml

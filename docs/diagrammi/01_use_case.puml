@@ -1,0 +1,65 @@
+@startuml
+left to right direction
+
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Utente" as User
+actor "Provider LLM\n(Ollama)" as LLM
+
+rectangle "Sistema Agentico per la Gestione Aziendale" {
+
+    usecase "Inviare richiesta\nin linguaggio naturale" as UC1
+    usecase "Interpretare la richiesta" as UC2
+    usecase "Selezionare lo\nstrumento MCP" as UC3
+
+    usecase "Cercare prodotto" as UC4
+    usecase "Consultare giacenza" as UC5
+    usecase "Consultare ordine" as UC6
+    usecase "Aggiornare giacenza" as UC7
+    usecase "Aggiornare stato ordine" as UC8
+    usecase "Consultare audit" as UC9
+
+    usecase "Richiedere conferma\nall'utente" as UC10
+    usecase "Autorizzare operazione" as UC11
+    usecase "Rifiutare operazione" as UC12
+
+    usecase "Registrare eventi\nnel log" as UC13
+    usecase "Restituire risposta\nall'utente" as UC14
+}
+
+User --> UC1
+User --> UC10
+User --> UC11
+User --> UC12
+User --> UC14
+
+LLM --> UC2
+LLM --> UC3
+
+UC1 ..> UC2 : <<include>>
+UC2 ..> UC3 : <<include>>
+
+UC3 ..> UC4 : <<include>>
+UC3 ..> UC5 : <<include>>
+UC3 ..> UC6 : <<include>>
+UC3 ..> UC7 : <<include>>
+UC3 ..> UC8 : <<include>>
+UC3 ..> UC9 : <<include>>
+
+UC7 ..> UC10 : <<include>>
+UC8 ..> UC10 : <<include>>
+
+UC11 ..> UC10 : <<extend>>
+UC12 ..> UC10 : <<extend>>
+
+UC4 ..> UC13 : <<include>>
+UC5 ..> UC13 : <<include>>
+UC6 ..> UC13 : <<include>>
+UC7 ..> UC13 : <<include>>
+UC8 ..> UC13 : <<include>>
+UC9 ..> UC13 : <<include>>
+
+UC2 ..> UC14 : <<include>>
+
+@enduml

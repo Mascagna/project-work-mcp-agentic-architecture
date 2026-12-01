@@ -1,0 +1,45 @@
+@startuml
+
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+
+entity "PRODOTTI" as prodotti {
+    * codice : TEXT <<PK>>
+    --
+    nome : TEXT
+    giacenza : INTEGER
+    prezzo : REAL
+}
+
+entity "ORDINI" as ordini {
+    * numero_ordine : TEXT <<PK>>
+    --
+    cliente : TEXT
+    stato : TEXT
+}
+
+entity "DETTAGLI_ORDINE" as dettagli {
+    * id : INTEGER <<PK>>
+    --
+    numero_ordine : TEXT <<FK>>
+    codice_prodotto : TEXT <<FK>>
+}
+
+entity "AUDIT_LOG" as audit {
+    * id : INTEGER <<PK>>
+    --
+    timestamp : TEXT
+    attore : TEXT
+    azione : TEXT
+    entita : TEXT
+    identificativo : TEXT
+    parametri : TEXT
+    esito : INTEGER
+    dettaglio : TEXT
+}
+
+ordini ||--o{ dettagli : contiene
+prodotti ||--o{ dettagli : associato a
+
+@enduml
