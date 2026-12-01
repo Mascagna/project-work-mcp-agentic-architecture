@@ -1,0 +1,37 @@
+﻿# Ambiente Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Test e cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Database locali
+*.db
+*.sqlite
+*.sqlite3
+
+# Log
+*.log
+
+# Backup
+*_backup*
+*backup*
+
+# Configurazioni e segreti
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
